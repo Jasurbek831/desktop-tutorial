@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C Coin Game</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#111;
+color:white;
+text-align:center;
+}
+
+#menu{
+padding-top:100px;
+}
+
+h1{
+font-size:48px;
+color:red;
+}
+
+button{
+padding:12px 25px;
+font-size:18px;
+margin:10px;
+}
+
+#gameArea{
+display:none;
+}
+
+#topbar{
+display:flex;
+justify-content:center;
+gap:20px;
+background:#222;
+padding:10px;
+}
+
+#game{
+width:350px;
+height:500px;
+margin:auto;
+background:#eee;
+position:relative;
+overflow:hidden;
+border:3px solid black;
+}
+
+#player{
+width:80px;
+height:20px;
+background:green;
+position:absolute;
+bottom:10px;
+left:135px;
+}
+
+.coin{
+width:40px;
+height:40px;
+background:red;
+border:3px solid black;
+border-radius:50%;
+color:yellow;
+font-weight:bold;
+font-size:24px;
+display:flex;
+align-items:center;
+justify-content:center;
+position:absolute;
+}
+
+.exp{
+width:30px;
+height:30px;
+background:blue;
+color:white;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+position:absolute;
+font-size:12px;
+}
+
+.controls{
+margin-top:10px;
+}
+
+.controls button{
+font-size:28px;
+padding:10px 25px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+
+<h1>C GAME</h1>
+
+<p>Coinlar: <span id="coinCount">0</span></p>
+
+<button onclick="startPayment()">Boshlash</button>
+
+</div>
+
+<div id="gameArea">
+
+<div id="topbar">
+
+<div>C: <span id="coinCountGame">0</span></div>
+
+<div>EXP: <span id="expCount">0</span></div>
+
+<div>Time: <span id="time">45</span></div>
+
+</div>
+
+<div id="game">
+
+<div id="player"></div>
+
+</div>
+
+<div class="controls">
+
+<button onclick="moveLeft()">⬅️</button>
+
+<button onclick="moveRight()">➡️</button>
+
+</div>
+
+</div>
+
+<script>
+
+let coins=Number(localStorage.getItem("C"))||0
+let exp=Number(localStorage.getItem("EXP"))||0
+
+coinCount.innerText=coins
+coinCountGame.innerText=coins
+expCount.innerText=exp
+
+let game=document.getElementById("game")
+let player=document.getElementById("player")
+
+let playerX=135
+
+function startPayment(){
+
+let ok=confirm("O'yinni boshlash uchun 5000 so'm to'lang")
+
+if(ok){
+
+startGame()
+
+}
+
+}
+
+function startGame(){
+
+menu.style.display="none"
+
+gameArea.style.display="block"
+
+spawnLoop()
+
+timer()
+
+}
+
+function moveLeft(){
+
+playerX-=30
+
+if(playerX<0)playerX=0
+
+player.style.left=playerX+"px"
+
+}
+
+function moveRight(){
+
+playerX+=30
+
+if(playerX>270)playerX=270
+
+player.style.left=playerX+"px"
+
+}
+
+let coinSpawned=0
+
+function spawnCoin(){
+
+if(coinSpawned>=5)return
+
+coinSpawned++
+
+let c=document.createElement("div")
+
+c.className="coin"
+
+c.innerText="C"
+
+c.style.left=Math.random()*300+"px"
+
+game.appendChild(c)
+
+let y=0
+
+let fall=setInterval(()=>{
+
+y+=4
+
+c.style.top=y+"px"
+
+if(y>460){
+
+if(c.offsetLeft>playerX-20 && c.offsetLeft<playerX+80){
+
+coins++
+
+coinCount.innerText=coins
+
+coinCountGame.innerText=coins
+
+localStorage.setItem("C",coins)
+
+}
+
+c.remove()
+
+clearInterval(fall)
+
+}
+
+},20)
+
+}
+
+function spawnExp(){
+
+let e=document.createElement("div")
+
+e.className="exp"
+
+e.innerText="EXP"
+
+e.style.left=Math.random()*300+"px"
+
+game.appendChild(e)
+
+let y=0
+
+let fall=setInterval(()=>{
+
+y+=3
+
+e.style.top=y+"px"
+
+if(y>460){
+
+if(e.offsetLeft>playerX-20 && e.offsetLeft<playerX+80){
+
+exp+=5
+
+expCount.innerText=exp
+
+localStorage.setItem("EXP",exp)
+
+}
+
+e.remove()
+
+clearInterval(fall)
+
+}
+
+},20)
+
+}
+
+function spawnLoop(){
+
+setInterval(spawnCoin,2000)
+
+setInterval(spawnExp,1200)
+
+}
+
+let time=45
+
+function timer(){
+
+let t=setInterval(()=>{
+
+time--
+
+time.innerText=time
+
+document.getElementById("time").innerText=time
+
+if(time<=0){
+
+clearInterval(t)
+
+alert("O'yin tugadi")
+
+location.reload()
+
+}
+
+},1000)
+
+}
+
+document.addEventListener("keydown",(e)=>{
+
+if(e.key=="ArrowLeft")moveLeft()
+
+if(e.key=="ArrowRight")moveRight()
+
+})
+
+</script>
+
+</body>
+</html>
